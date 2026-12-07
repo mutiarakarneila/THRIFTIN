@@ -1,0 +1,14 @@
+build/
+dist/
+target/
+bin/
+out/
+*.class
+*.dat
+laporan_*.txt
+.DS_Store
+nbproject/private/
+.vscode/
+
+# foto barang yang diunggah saat aplikasi dipakai
+foto/

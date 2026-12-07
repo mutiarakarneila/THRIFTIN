@@ -1,0 +1,7 @@
+# Deskripsi Thriftin (untuk entri showcase)
+
+Penjual barang thrift berskala kecil umumnya berjualan lewat chat dan unggahan media sosial. Stok dicatat manual, sehingga satu barang bekas yang hanya ada satu buah bisa terjual dua kali, dan pembeli harus menggulir banyak unggahan untuk membandingkan harga serta kondisi barang. Thriftin dibuat untuk mengatasi masalah itu dengan satu aplikasi yang memusatkan katalog, stok, dan pesanan.
+
+Thriftin adalah aplikasi desktop Java (Swing) dengan basis data MySQL. Penjual memasang barang dengan kategori, ukuran, kondisi, harga, dan stok. Pembeli mencari dan menyaring katalog, mengurutkannya berdasarkan harga, memasukkan barang ke keranjang, lalu membayar dengan salah satu dari tiga metode: transfer bank, bayar di tempat, atau dompet digital. Biaya tambahan tiap metode dihitung oleh kelas strategi masing-masing (pola Strategy), sehingga metode baru dapat ditambahkan tanpa mengubah kode checkout. Saat dibayar, pesanan dan pengurangan stok disimpan dalam satu transaksi basis data, sehingga barang yang sudah diambil pembeli lain tidak bisa dibeli ulang.
+
+Pengguna utamanya adalah dua peran: penjual thrift yang ingin mengelola dagangannya tanpa mencatat manual, dan pembeli yang ingin berbelanja barang bekas pilihan dengan informasi kondisi yang jelas. Aplikasi disusun dengan arsitektur MVC dan pola DAO, Singleton, serta Factory, dan diuji dengan 50 tes unit.
