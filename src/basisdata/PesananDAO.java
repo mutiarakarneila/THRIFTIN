@@ -21,4 +21,10 @@ public interface PesananDAO {
 
     /** @return pesanan milik satu pembeli, yang terbaru di urutan pertama */
     List<Pesanan> riwayat(int idPembeli) throws KesalahanBasisDataException;
+
+    /** @return pesanan yang masuk ke satu penjual, yang terbaru di urutan pertama */
+    List<Pesanan> masuk(int idPenjual) throws KesalahanBasisDataException;
+
+    /** Menyimpan perubahan status dan nomor resi sebuah pesanan yang sudah ada. */
+    void perbarui(Pesanan pesanan) throws KesalahanBasisDataException;
 }

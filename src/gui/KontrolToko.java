@@ -1,4 +1,5 @@
 package gui;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -19,6 +20,7 @@ import model.Peran;
 import model.Pesanan;
 import model.Produk;
 import pembayaran.MetodePembayaran;
+import pengiriman.JasaPengiriman;
 
 /**
  * Controller (MVC): perantara antara tampilan Swing dan layanan.
@@ -136,13 +138,31 @@ public class KontrolToko {
         keranjang.hapus(idProduk);
     }
 
-    public Pesanan bayar(MetodePembayaran metode)
+    public Pesanan bayar(MetodePembayaran metode, JasaPengiriman jasa, String alamat)
             throws DataTidakValidException, StokTidakCukupException, KesalahanBasisDataException {
-        return belanja.bayar(aktif, keranjang, metode);
+        return belanja.bayar(aktif, keranjang, metode, jasa, alamat);
     }
 
     public List<Pesanan> riwayatPesanan() throws KesalahanBasisDataException {
         return belanja.riwayat(aktif);
+    }
+
+    /** Pembeli menandai pesanan yang sudah dikirim sebagai diterima. */
+    public void terimaPesanan(Pesanan pesanan)
+            throws DataTidakValidException, KesalahanBasisDataException {
+        belanja.terima(aktif, pesanan);
+    }
+
+    // ---------- pesanan masuk (penjual) ----------
+
+    public List<Pesanan> pesananMasuk() throws KesalahanBasisDataException {
+        return belanja.pesananMasuk(aktif);
+    }
+
+    /** Penjual mengirim pesanan lewat kurir yang sudah dipilih pembeli. */
+    public void kirimPesanan(Pesanan pesanan, String noResi)
+            throws DataTidakValidException, KesalahanBasisDataException {
+        belanja.kirim(aktif, pesanan, noResi);
     }
 
     // ---------- kelola produk (penjual) ----------

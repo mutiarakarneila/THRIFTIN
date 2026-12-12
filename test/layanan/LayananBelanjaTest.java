@@ -18,8 +18,14 @@ import model.Produk;
 import pembayaran.BayarDiTempat;
 import pembayaran.DompetDigital;
 import pembayaran.TransferBank;
+import pengiriman.JNE;
+import pengiriman.JasaPengiriman;
+import pengiriman.PosIndonesia;
 
 public class LayananBelanjaTest {
+    private static final String ALAMAT = "Jl. Merdeka No. 5, Medan";
+    // JNE: kilo pertama Rp10.000; topi 200 g dan jaket 800 g masing-masing masuk 1 kg
+    private static final JasaPengiriman JASA = new JNE();
     private DAOFactory.Kumpulan dao;
     private LayananBelanja belanja;
     private Pengguna penjual;
@@ -44,34 +50,37 @@ public class LayananBelanjaTest {
     public void bayarMengurangiStokDanMengosongkanKeranjang() throws Exception {
         Keranjang k = new Keranjang();
         k.tambah(topi, 2);
-        Pesanan p = belanja.bayar(pembeli, k, new TransferBank());
+        Pesanan p = belanja.bayar(pembeli, k, new TransferBank(), JASA, ALAMAT);
         assertEquals(1, dao.produk().cariId(topi.getId()).getStok());
         assertTrue(k.kosong());
         assertTrue(p.getId() > 0);
-        assertEquals(70000, p.total());
+        assertEquals(70000, p.subtotal());
+        assertEquals(10000, p.getOngkir());
+        assertEquals(70000 + 10000, p.total());
     }
 
     @Test
     public void totalMemakaiBiayaDariMetodeYangDipilih() throws Exception {
         Keranjang k = new Keranjang();
         k.tambah(jaket, 1);
-        assertEquals(185000, belanja.bayar(pembeli, k, new TransferBank()).total());
+        assertEquals(185000 + 10000, belanja.bayar(pembeli, k, new TransferBank(), JASA, ALAMAT).total());
 
         Keranjang k2 = new Keranjang();
         k2.tambah(topi, 1);
-        assertEquals(35000 + 5000, belanja.bayar(pembeli, k2, new BayarDiTempat()).total());
+        assertEquals(35000 + 5000 + 10000, belanja.bayar(pembeli, k2, new BayarDiTempat(), JASA, ALAMAT).total());
 
         Keranjang k3 = new Keranjang();
         k3.tambah(topi, 1);
         // 1,5% dari 35.000 = 525
-        assertEquals(35000 + 525, belanja.bayar(pembeli, k3, new DompetDigital()).total());
+        // biaya metode dihitung dari harga barang saja, ongkir tidak ikut dipersenkan
+        assertEquals(35000 + 525 + 10000, belanja.bayar(pembeli, k3, new DompetDigital(), JASA, ALAMAT).total());
     }
 
     @Test
     public void riwayatMencatatPesananPembeli() throws Exception {
         Keranjang k = new Keranjang();
         k.tambah(topi, 1);
-        belanja.bayar(pembeli, k, new TransferBank());
+        belanja.bayar(pembeli, k, new TransferBank(), JASA, ALAMAT);
         assertEquals(1, belanja.riwayat(pembeli).size());
         assertEquals(0, belanja.riwayat(penjual).size());
     }
@@ -85,7 +94,7 @@ public class LayananBelanjaTest {
         terbaru.setStok(0);
         dao.produk().perbarui(terbaru);
         try {
-            belanja.bayar(pembeli, k, new TransferBank());
+            belanja.bayar(pembeli, k, new TransferBank(), JASA, ALAMAT);
             org.junit.Assert.fail("Seharusnya StokTidakCukupException");
         } catch (StokTidakCukupException e) {
             assertEquals(0, e.getStokTersisa());
@@ -96,13 +105,40 @@ public class LayananBelanjaTest {
 
     @Test(expected = DataTidakValidException.class)
     public void keranjangKosongDitolak() throws Exception {
-        belanja.bayar(pembeli, new Keranjang(), new TransferBank());
+        belanja.bayar(pembeli, new Keranjang(), new TransferBank(), JASA, ALAMAT);
     }
 
     @Test(expected = DataTidakValidException.class)
     public void akunPenjualTidakBolehBerbelanja() throws Exception {
         Keranjang k = new Keranjang();
         k.tambah(topi, 1);
-        belanja.bayar(penjual, k, new TransferBank());
+        belanja.bayar(penjual, k, new TransferBank(), JASA, ALAMAT);
+    }
+
+    @Test
+    public void ongkirMengikutiJasaDanBeratYangDipilih() throws Exception {
+        Keranjang k = new Keranjang();
+        k.tambah(jaket, 1);
+        k.tambah(topi, 2);
+        // 800 + 2 x 200 = 1.200 g, ditagih 2 kg
+        Pesanan p = belanja.bayar(pembeli, k, new TransferBank(), new PosIndonesia(), ALAMAT);
+        assertEquals(1200, p.getBeratGram());
+        assertEquals("Pos Indonesia", p.getKurir());
+        assertEquals(7000 + 4000, p.getOngkir());
+        assertEquals(185000 + 70000 + 11000, p.total());
+    }
+
+    @Test
+    public void jasaPengirimanWajibDipilih() throws Exception {
+        Keranjang k = new Keranjang();
+        k.tambah(topi, 1);
+        try {
+            belanja.bayar(pembeli, k, new TransferBank(), null, ALAMAT);
+            org.junit.Assert.fail("jasa pengiriman kosong seharusnya ditolak");
+        } catch (DataTidakValidException e) {
+            assertEquals("Pengiriman", e.getNamaIsian());
+        }
+        assertEquals(1, k.daftar().size());
+        assertEquals(3, dao.produk().cariId(topi.getId()).getStok());
     }
 }

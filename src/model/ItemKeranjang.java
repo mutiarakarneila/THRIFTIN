@@ -1,4 +1,5 @@
 package model;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 /** Satu baris di keranjang: sebuah produk beserta jumlah yang ingin dibeli. */
 public class ItemKeranjang {

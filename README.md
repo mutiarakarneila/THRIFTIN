@@ -15,12 +15,12 @@ Penjual barang thrift kecil biasanya berjualan lewat chat atau unggahan media so
 - MySQL (lewat XAMPP) dan JDBC dengan MySQL Connector/J
 - JUnit 4 dan Hamcrest untuk pengujian
 - Apache NetBeans (proyek Ant) dan Git/GitHub
-- Design pattern: Strategy (metode pembayaran), Singleton (KoneksiDB), Factory Method (DAOFactory), DAO (akses basis data), dan arsitektur MVC
+- Design pattern: Strategy (metode pembayaran dan jasa pengiriman), Singleton (KoneksiDB), Factory Method (DAOFactory), DAO (akses basis data), dan arsitektur MVC
 
 ## Cara memasang
 
 1. Pasang JDK 17 atau lebih baru dan XAMPP, lalu jalankan modul MySQL.
-2. Buka phpMyAdmin (http://localhost/phpmyadmin), pilih tab SQL atau Import, lalu jalankan berkas `sql/thriftin.sql`. Skrip ini membuat basis data `thriftin`, empat tabel, dua akun contoh, dan sepuluh barang contoh.
+2. Buka phpMyAdmin (http://localhost/phpmyadmin), pilih tab SQL atau Import, lalu jalankan berkas `sql/thriftin.sql`. Skrip ini membuat basis data `thriftin`, empat tabel, dua akun contoh, dan sepuluh barang contoh. Bila basis data lama Anda dibuat sebelum fitur jasa pengiriman dan datanya ingin dipertahankan, jalankan `sql/migrasi_pengiriman.sql` sebagai gantinya.
 3. Pastikan pengaturan koneksi pada `src/basisdata/KoneksiDB.java` sesuai: `jdbc:mysql://localhost:3306/thriftin`, pengguna `root`, tanpa kata sandi (bawaan XAMPP).
 4. Pustaka penghubung MySQL sudah disertakan di folder `lib/` (`mysql-connector-j-26.10.0.jar`).
 
@@ -43,7 +43,23 @@ Akun contoh (sandi keduanya `123456`):
 | Pembeli | budi |
 | Penjual | lala_thrift |
 
+Pengiriman: saat checkout pembeli mengisi alamat dan memilih jasa pengiriman; ongkos kirim langsung dihitung dan masuk ke total. Penjual melihat pesanan yang masuk di tab **Pesanan masuk**, lalu menandainya dikirim dengan mengisi nomor resi (kurirnya sudah dipilih pembeli). Pembeli melihat status (Diproses, Dikirim, Selesai) di tab **Pesanan saya** dan menandai pesanan diterima setelah barang tiba. Resi tidak dilacak ke kurir. Satu pesanan hanya boleh berisi barang dari satu penjual.
+
+Tarif ongkos kirim (tarif simulasi untuk tugas kuliah, bukan tarif resmi kurir): berat paket dibulatkan ke atas ke kilo penuh, minimal 1 kg.
+
+| Jasa | Kilo pertama | Tiap kilo berikutnya | Estimasi |
+|---|---|---|---|
+| JNE | Rp10.000 | Rp7.000 | 2-4 hari |
+| J&T | Rp9.000 | Rp6.000 | 2-4 hari |
+| SiCepat | Rp8.000 | Rp5.000 | 2-3 hari |
+| Pos Indonesia | Rp7.000 | Rp4.000 | 3-7 hari |
+| GoSend | Rp15.000 tetap sampai 5 kg | Rp3.000 per kilo di atas 5 kg | hari yang sama |
+
+Barang belum punya isian berat, jadi beratnya diperkirakan dari kategori (gram per barang): Atasan 300, Bawahan 500, Jaket 800, Sepatu 1.000, Tas 600, Aksesori 200. Ongkos kirim tidak dipengaruhi jarak, dan biaya metode pembayaran (COD, dompet digital) tetap dihitung dari harga barang saja. Jasa pengiriman baru ditambahkan dengan membuat kelas baru di paket `pengiriman` lalu mendaftarkannya di `DaftarJasaPengiriman`.
+
 Foto barang: penjual bisa memilih foto (JPG, PNG, atau GIF, maksimal 5 MB) saat menambah atau mengubah barang. Foto disalin ke folder `foto/` di tempat aplikasi dijalankan, sedangkan basis data hanya menyimpan nama berkasnya. Jika pindah komputer, bawa folder `foto/` bersama aplikasi.
+
+Barang contoh sudah dilengkapi foto di folder `foto/` (berkas berawalan `contoh_`). Gambar-gambar ini diambil dari toko dan situs belanja daring hanya sebagai ilustrasi data contoh untuk tugas kuliah, bukan untuk tujuan komersial; hak ciptanya milik pemilik masing-masing.
 
 Menjalankan pengujian: klik kanan proyek di NetBeans, lalu pilih Test.
 
@@ -51,4 +67,5 @@ Menjalankan pengujian: klik kanan proyek di NetBeans, lalu pilih Test.
 
 - `docs/erd_thriftin.png`: ERD empat tabel.
 - `docs/class_diagram_1_domain.png` dan `docs/class_diagram_2_arsitektur.png`: class diagram yang dibuat dari kelas hasil kompilasi.
-- `sql/thriftin.sql`: skrip basis data.
+- `sql/thriftin.sql`: skrip basis data. `sql/migrasi_pengiriman.sql`: penambahan kolom pengiriman untuk basis data lama.
+- Catatan: class diagram dan ERD di `docs/` dibuat sebelum fitur pengiriman dan belum memuat paket `pengiriman` serta kolom `berat_gram` dan `ongkir`.

@@ -53,4 +53,26 @@ public class PesananDAOMemori implements PesananDAO {
         hasil.sort(Comparator.comparing(Pesanan::getTanggal).reversed());
         return hasil;
     }
+
+    @Override
+    public synchronized List<Pesanan> masuk(int idPenjual) {
+        List<Pesanan> hasil = new ArrayList<>();
+        for (Pesanan p : data) {
+            if (p.getIdPenjual() == idPenjual) {
+                hasil.add(p);
+            }
+        }
+        hasil.sort(Comparator.comparing(Pesanan::getTanggal).reversed());
+        return hasil;
+    }
+
+    // objek yang sama sudah tersimpan di daftar ini, jadi tidak ada yang perlu disalin ulang
+    @Override
+    public synchronized void perbarui(Pesanan pesanan) {
+        for (int i = 0; i < data.size(); i++) {
+            if (data.get(i).getId() == pesanan.getId()) {
+                data.set(i, pesanan);
+            }
+        }
+    }
 }

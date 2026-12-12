@@ -1,4 +1,5 @@
 package model;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 /** Satu barang thrift yang dijual. Barang bekas biasanya hanya satu buah, jadi stok umumnya 1. */
 public class Produk {

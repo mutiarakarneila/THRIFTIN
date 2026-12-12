@@ -11,4 +11,5 @@ nbproject/private/
 .vscode/
 
 # foto barang yang diunggah saat aplikasi dipakai
-foto/
+foto/*
+!foto/contoh_*.jpg

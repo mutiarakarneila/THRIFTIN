@@ -1,4 +1,5 @@
 package eksepsi;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 /** Dilempar ketika jumlah yang diminta melebihi stok barang yang tersisa. */
 public class StokTidakCukupException extends ThriftinException {

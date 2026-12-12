@@ -1,4 +1,5 @@
 package basisdata;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

@@ -1,4 +1,5 @@
 package model;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 /** Kondisi barang bekas. Inilah yang membedakan katalog thrift dari toko biasa. */
 public enum KondisiBarang {

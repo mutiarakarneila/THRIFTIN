@@ -1,4 +1,6 @@
 package model;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
+
 /**
  * Akun yang bisa masuk ke Thriftin. Sandi tidak pernah disimpan sebagai teks asli,
  * hanya hash SHA-256-nya (lihat LayananAkun.hash).

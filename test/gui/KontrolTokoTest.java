@@ -88,9 +88,12 @@ public class KontrolTokoTest {
         kontrol.masuk("budi", "123456");
         Produk topi = kontrol.katalog("topi", KontrolToko.SEMUA_KATEGORI, KontrolToko.Urutan.TERBARU).get(0);
         kontrol.tambahKeKeranjang(topi, 2);
-        kontrol.bayar(new pembayaran.TransferBank());
+        kontrol.bayar(new pembayaran.TransferBank(), new pengiriman.SiCepat(), "Jl. Merdeka No. 5, Medan");
         assertTrue(kontrol.getKeranjang().kosong());
         assertEquals(1, kontrol.riwayatPesanan().size());
+        // 2 topi = 400 g -> 1 kg SiCepat = Rp8.000; subtotal 2 x 35.000
+        assertEquals(8000, kontrol.riwayatPesanan().get(0).getOngkir());
+        assertEquals(70000 + 8000, kontrol.riwayatPesanan().get(0).total());
         assertEquals(1, kontrol.katalog("topi", KontrolToko.SEMUA_KATEGORI, KontrolToko.Urutan.TERBARU).get(0).getStok());
     }
 

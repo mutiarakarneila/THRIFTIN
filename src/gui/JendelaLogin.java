@@ -1,4 +1,5 @@
 package gui;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;

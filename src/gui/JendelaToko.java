@@ -46,6 +46,7 @@ public class JendelaToko extends JFrame {
 
         if (p.adalahPenjual()) {
             tab.addTab("Barang saya", new PanelProdukSaya(kontrol));
+            tab.addTab("Pesanan masuk", new PanelPesananMasuk(kontrol));
         } else {
             tab.addTab("Katalog", new PanelKatalog(kontrol));
             tab.addTab("Keranjang", new PanelKeranjang(kontrol));

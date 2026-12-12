@@ -1,4 +1,5 @@
 package pembayaran;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 /** Dompet digital: biaya layanan 1,5 persen dari subtotal, selalu dibulatkan ke atas ke rupiah penuh. */
 public class DompetDigital implements MetodePembayaran {

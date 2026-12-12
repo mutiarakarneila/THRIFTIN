@@ -1,4 +1,5 @@
 package pembayaran;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 /**
  * Pola Strategy: setiap metode pembayaran menentukan sendiri biaya tambahannya.

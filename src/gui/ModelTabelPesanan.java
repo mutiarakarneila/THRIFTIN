@@ -1,4 +1,5 @@
 package gui;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -9,9 +10,20 @@ import model.Pesanan;
 
 /** Model tabel (view) untuk riwayat pesanan. */
 class ModelTabelPesanan extends AbstractTableModel {
-    private static final String[] KOLOM = {"No", "Tanggal", "Barang", "Metode", "Total"};
+    private static final String[] KOLOM_PEMBELI = {"No", "Tanggal", "Barang", "Metode", "Kurir", "Total", "Status"};
+    private static final String[] KOLOM_PENJUAL = {"No", "Tanggal", "Penerima", "Barang", "Kurir", "Total", "Status"};
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm");
+    private final String[] kolom;
     private List<Pesanan> data = new ArrayList<>();
+
+    /** sudutPenjual true: tampilkan penerima (untuk penjual); false: tampilkan metode (untuk pembeli). */
+    ModelTabelPesanan(boolean sudutPenjual) {
+        this.kolom = sudutPenjual ? KOLOM_PENJUAL : KOLOM_PEMBELI;
+    }
+
+    Pesanan barisKe(int baris) {
+        return data.get(baris);
+    }
 
     void muat(List<Pesanan> baru) {
         this.data = new ArrayList<>(baru);
@@ -25,23 +37,26 @@ class ModelTabelPesanan extends AbstractTableModel {
 
     @Override
     public int getColumnCount() {
-        return KOLOM.length;
+        return kolom.length;
     }
 
     @Override
-    public String getColumnName(int kolom) {
-        return KOLOM[kolom];
+    public String getColumnName(int indeks) {
+        return kolom[indeks];
     }
 
     @Override
-    public Object getValueAt(int baris, int kolom) {
+    public Object getValueAt(int baris, int indeks) {
         Pesanan p = data.get(baris);
-        return switch (kolom) {
-            case 0 -> String.format("TH-%04d", p.getId());
-            case 1 -> p.getTanggal().format(FORMAT);
-            case 2 -> ringkasBarang(p);
-            case 3 -> p.getNamaMetode();
-            default -> Tampilan.rupiah(p.total());
+        return switch (kolom[indeks]) {
+            case "No" -> String.format("TH-%04d", p.getId());
+            case "Tanggal" -> p.getTanggal().format(FORMAT);
+            case "Penerima" -> p.getPenerima();
+            case "Barang" -> ringkasBarang(p);
+            case "Metode" -> p.getNamaMetode();
+            case "Kurir" -> p.getKurir();
+            case "Total" -> Tampilan.rupiah(p.total());
+            default -> p.getStatus().getLabel();
         };
     }
 

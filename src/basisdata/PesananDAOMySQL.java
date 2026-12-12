@@ -1,4 +1,5 @@
 package basisdata;
+// Atribusi AI: kelas ini dibuat dengan bantuan AI generatif (Claude) untuk proyek mandiri Thriftin.
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,6 +13,7 @@ import eksepsi.KesalahanBasisDataException;
 import eksepsi.StokTidakCukupException;
 import model.DetailPesanan;
 import model.Pesanan;
+import model.StatusPesanan;
 
 /**
  * Penyimpanan pesanan di tabel pesanan dan detail_pesanan pada MySQL.
@@ -29,14 +31,23 @@ public class PesananDAOMySQL implements PesananDAO {
             autoCommitAwal = k.getAutoCommit();
             k.setAutoCommit(false);
 
-            String sqlPesanan = "INSERT INTO pesanan (id_pembeli, tanggal, metode, biaya_tambahan, "
-                    + "total) VALUES (?, ?, ?, ?, ?)";
+            String sqlPesanan = "INSERT INTO pesanan (id_pembeli, id_penjual, penerima, alamat, tanggal, "
+                    + "metode, biaya_tambahan, kurir, berat_gram, ongkir, total, status, no_resi) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             try (PreparedStatement ps = k.prepareStatement(sqlPesanan, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setInt(1, pesanan.getIdPembeli());
-                ps.setTimestamp(2, Timestamp.valueOf(pesanan.getTanggal()));
-                ps.setString(3, pesanan.getNamaMetode());
-                ps.setLong(4, pesanan.getBiayaTambahan());
-                ps.setLong(5, pesanan.total());
+                ps.setInt(2, pesanan.getIdPenjual());
+                ps.setString(3, pesanan.getPenerima());
+                ps.setString(4, pesanan.getAlamat());
+                ps.setTimestamp(5, Timestamp.valueOf(pesanan.getTanggal()));
+                ps.setString(6, pesanan.getNamaMetode());
+                ps.setLong(7, pesanan.getBiayaTambahan());
+                ps.setString(8, pesanan.getKurir());
+                ps.setInt(9, pesanan.getBeratGram());
+                ps.setLong(10, pesanan.getOngkir());
+                ps.setLong(11, pesanan.total());
+                ps.setString(12, pesanan.getStatus().name());
+                ps.setString(13, pesanan.getNoResi());
                 ps.executeUpdate();
                 try (ResultSet kunci = ps.getGeneratedKeys()) {
                     if (kunci.next()) {
@@ -80,20 +91,48 @@ public class PesananDAOMySQL implements PesananDAO {
 
     @Override
     public List<Pesanan> riwayat(int idPembeli) throws KesalahanBasisDataException {
-        String sql = "SELECT id, tanggal, metode, biaya_tambahan FROM pesanan "
-                + "WHERE id_pembeli = ? ORDER BY tanggal DESC, id DESC";
+        return ambil("WHERE id_pembeli = ?", idPembeli);
+    }
+
+    @Override
+    public List<Pesanan> masuk(int idPenjual) throws KesalahanBasisDataException {
+        return ambil("WHERE id_penjual = ?", idPenjual);
+    }
+
+    @Override
+    public void perbarui(Pesanan pesanan) throws KesalahanBasisDataException {
+        String sql = "UPDATE pesanan SET status = ?, no_resi = ? WHERE id = ?";
+        try (PreparedStatement ps = KoneksiDB.getInstance().getKoneksi().prepareStatement(sql)) {
+            ps.setString(1, pesanan.getStatus().name());
+            ps.setString(2, pesanan.getNoResi());
+            ps.setInt(3, pesanan.getId());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new KesalahanBasisDataException("Gagal memperbarui pesanan nomor " + pesanan.getId(), e);
+        }
+    }
+
+    // membaca pesanan beserta detailnya; syarat WHERE dipilih pemanggil (pembeli atau penjual)
+    private List<Pesanan> ambil(String syarat, int parameter) throws KesalahanBasisDataException {
+        String sql = "SELECT id, id_pembeli, id_penjual, penerima, alamat, tanggal, metode, "
+                + "biaya_tambahan, kurir, berat_gram, ongkir, status, no_resi FROM pesanan " + syarat
+                + " ORDER BY tanggal DESC, id DESC";
         String sqlDetail = "SELECT id_produk, nama_produk, jumlah, harga_satuan "
                 + "FROM detail_pesanan WHERE id_pesanan = ?";
         List<Pesanan> hasil = new ArrayList<>();
         try {
             Connection k = KoneksiDB.getInstance().getKoneksi();
             try (PreparedStatement ps = k.prepareStatement(sql)) {
-                ps.setInt(1, idPembeli);
+                ps.setInt(1, parameter);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        hasil.add(new Pesanan(rs.getInt("id"), idPembeli,
-                                rs.getTimestamp("tanggal").toLocalDateTime(),
-                                rs.getString("metode"), rs.getLong("biaya_tambahan")));
+                        hasil.add(new Pesanan(rs.getInt("id"), rs.getInt("id_pembeli"),
+                                rs.getInt("id_penjual"), rs.getString("penerima"),
+                                rs.getString("alamat"), rs.getTimestamp("tanggal").toLocalDateTime(),
+                                rs.getString("metode"), rs.getLong("biaya_tambahan"),
+                                rs.getString("kurir"), rs.getInt("berat_gram"), rs.getLong("ongkir"),
+                                StatusPesanan.dariNama(rs.getString("status")),
+                                rs.getString("no_resi")));
                     }
                 }
             }
@@ -111,7 +150,7 @@ public class PesananDAOMySQL implements PesananDAO {
             }
             return hasil;
         } catch (SQLException e) {
-            throw new KesalahanBasisDataException("Gagal membaca riwayat pesanan", e);
+            throw new KesalahanBasisDataException("Gagal membaca pesanan", e);
         }
     }
 
